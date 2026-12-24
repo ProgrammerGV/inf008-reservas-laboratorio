@@ -30,11 +30,13 @@ A persistência usa **JDBC direto**, com o MariaDB Connector/J. A conexão é ab
 
 | Item | Valor |
 | --- | --- |
-| URL | `jdbc:mariadb://127.0.0.1:3310/lab_reservations` |
+| URL | `jdbc:mariadb://127.0.0.1:3310/lab_reservations?connectTimeout=3000` |
 | Usuário | `inf008` |
 | Senha | `inf008_local` |
 
 Para mudar a porta ou a senha, defina `INF008_DB_PORT` e `INF008_DB_PASSWORD` como variáveis de ambiente antes de subir o banco e antes de executar a aplicação. A aplicação não lê o arquivo `.env` do Compose.
+
+A senha é definida na criação do banco. Se ele já existir, mudar `INF008_DB_PASSWORD` não altera a senha gravada: é preciso recriar o banco com os comandos abaixo.
 
 O esquema e a carga inicial em `db/init/` são os fornecidos, sem ajustes. Para voltar aos dados iniciais, **apagando o que foi gravado**:
 
@@ -43,7 +45,7 @@ docker compose down --volumes
 docker compose up -d --wait
 ```
 
-O cenário das câmeras fica 14 dias depois da criação do banco, das 10h às 12h.
+O cenário das câmeras fica 14 dias depois da data UTC de criação do banco, das 10h às 12h no horário de Salvador.
 
 ## Organização
 
@@ -59,57 +61,26 @@ O `lab-core` é dependência do `app` porque o carregador trata todo JAR da past
 | Pacote | Responsabilidade |
 | --- | --- |
 | `domain` | Regras: períodos, reservas, manutenções e exceções |
-| `service` | `LabService`, com um método para cada requisito |
+| `service` | `LabService`, com um método para cada requisito e a leitura dos cadastros |
 | `persistence` | Comandos SQL e transações |
 | `ui` | `LabView`, base das telas dos dois plugins, e `PeriodInput`, o campo de período |
 
-Mudanças na base fornecida: o plugin de exemplo foi removido e, em `UIController`, o título da janela foi alterado, as abas deixaram de ser fecháveis e os textos dos menus passaram a ser comparados com `equals`.
+Mudanças na base fornecida:
+
+- Os `pom.xml` da raiz e do `app` incluem os módulos novos.
+- O plugin de exemplo foi removido.
+- Em `UIController`, o título da janela foi alterado, as abas deixaram de ser fecháveis e os textos dos menus passaram a ser comparados com `equals`.
 
 ## Modelo de classes
 
-Imagem pronta em `assets/diagrama-classes.png`.
+Os diagramas mostram as classes e os métodos principais. Construtores, getters e exceções foram omitidos.
 
-```mermaid
-classDiagram
-    class Occupancy {
-        <<interface>>
-        +blocks(TimeInterval requestedPeriod) boolean
-    }
-    class Reservation {
-        -long id
-        -String unitTag
-        -ReservationStatus status
-        +blocks(TimeInterval requestedPeriod) boolean
-        +cancel(Instant now)
-    }
-    class MaintenanceBlock {
-        -String reason
-        +blocks(TimeInterval requestedPeriod) boolean
-    }
-    class TimeInterval {
-        -Instant start
-        -Instant end
-        +overlaps(TimeInterval other) boolean
-        +startsAfter(Instant moment) boolean
-    }
-    class ReservationStatus {
-        <<enumeration>>
-        CONFIRMED
-        CANCELLED
-    }
-    class LabService {
-        +findAvailableUnits(type, period)
-        +reserve(requester, unit, period)
-        +findReservations(requester)
-        +cancelReservation(reservationId)
-        +blockForMaintenance(unit, reason, period)
-    }
-    Occupancy <|.. Reservation
-    Occupancy <|.. MaintenanceBlock
-    Reservation --> TimeInterval
-    MaintenanceBlock --> TimeInterval
-    Reservation --> ReservationStatus
-    LabService ..> Occupancy : chama blocks
-    ReservationsPlugin ..> LabService
-    LabOperationsPlugin ..> LabService
-```
+### Domínio e serviço
+
+![Diagrama de classes do domínio e do serviço](assets/diagrama-classes.png)
+
+### Plugins, telas e persistência
+
+![Diagrama de classes dos plugins, das telas e da persistência](assets/diagrama-plugins.png)
+
+Os diagramas foram feitos em PlantUML. Os arquivos-fonte são `assets/diagrama-classes.puml` e `assets/diagrama-plugins.puml`.

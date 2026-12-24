@@ -1,0 +1,74 @@
+@startuml
+!pragma layout smetana
+
+skinparam shadowing false
+skinparam dpi 130
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F0F6FA
+skinparam classBorderColor #205477
+skinparam arrowColor #205477
+skinparam packageBorderColor #8A9BA8
+skinparam packageStyle frame
+hide circle
+hide empty members
+
+class LabService {
+    +{static} getInstance() : LabService
+    +findAvailableUnits(type : EquipmentType, period : TimeInterval) : List<EquipmentUnit>
+    +reserve(requester : Requester, unit : EquipmentUnit, period : TimeInterval) : void
+    +findReservations(requester : Requester) : List<Reservation>
+    +cancelReservation(reservationId : long) : void
+    +blockForMaintenance(unit : EquipmentUnit, reason : String, period : TimeInterval) : void
+    -findOccupancies(transaction : Transaction, unit : EquipmentUnit) : List<Occupancy>
+    ~{static} isFree(occupancies : List<Occupancy>, period : TimeInterval) : boolean
+}
+
+interface Occupancy <<interface>> {
+    +blocks(requestedPeriod : TimeInterval) : boolean
+}
+
+class Reservation {
+    -id : long
+    -unitTag : String
+    +blocks(requestedPeriod : TimeInterval) : boolean
+    +cancel(now : Instant) : void
+}
+
+class MaintenanceBlock {
+    -reason : String
+    +blocks(requestedPeriod : TimeInterval) : boolean
+}
+
+enum ReservationStatus <<enumeration>> {
+    CONFIRMED
+    CANCELLED
+}
+
+class TimeInterval {
+    -start : Instant
+    -end : Instant
+    +overlaps(other : TimeInterval) : boolean
+    +startsAfter(moment : Instant) : boolean
+}
+
+abstract class CatalogItem {
+    -id : long
+    -name : String
+}
+class Requester
+class EquipmentType
+class EquipmentUnit
+
+LabService ..> Occupancy : chama blocks
+LabService ..> Requester
+LabService ..> EquipmentType
+LabService ..> EquipmentUnit
+Occupancy <|.. Reservation
+Occupancy <|.. MaintenanceBlock
+Reservation --> ReservationStatus : -status
+Reservation --> TimeInterval : -period
+MaintenanceBlock --> TimeInterval : -period
+Requester --|> CatalogItem
+EquipmentType --|> CatalogItem
+EquipmentUnit --|> CatalogItem
+@enduml

@@ -1,0 +1,46 @@
+@startuml
+!pragma layout smetana
+
+skinparam shadowing false
+skinparam dpi 130
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F0F6FA
+skinparam classBorderColor #205477
+skinparam arrowColor #205477
+skinparam packageBorderColor #8A9BA8
+skinparam packageStyle frame
+hide circle
+hide empty members
+interface IPlugin <<interface>> {
+    +init() : boolean
+}
+class ReservationsPlugin
+class LabOperationsPlugin
+class ReservationView
+class RequesterReservationsView
+class MaintenanceView
+abstract class LabView {
+    #{abstract} loadCatalog() : void
+}
+class LabService
+abstract class Dao
+class CatalogDao
+class ReservationDao
+class MaintenanceBlockDao
+
+IPlugin <|.. ReservationsPlugin
+IPlugin <|.. LabOperationsPlugin
+ReservationsPlugin ..> ReservationView : cria
+LabOperationsPlugin ..> RequesterReservationsView : cria
+LabOperationsPlugin ..> MaintenanceView : cria
+ReservationView --|> LabView
+RequesterReservationsView --|> LabView
+MaintenanceView --|> LabView
+LabView --> LabService : #service
+LabService --> CatalogDao : -catalogDao
+LabService --> ReservationDao : -reservationDao
+LabService --> MaintenanceBlockDao : -maintenanceBlockDao
+CatalogDao --|> Dao
+ReservationDao --|> Dao
+MaintenanceBlockDao --|> Dao
+@enduml
