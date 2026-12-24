@@ -13,6 +13,7 @@
         <module>lab-core</module>
         <module>app</module>
         <module>plugins/reservations</module>
+        <module>plugins/laboperations</module>
     </modules>
 
     <properties>
