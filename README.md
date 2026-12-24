@@ -2,7 +2,7 @@
 
 Aplicação JavaFX sobre o microkernel da disciplina, com dois plugins e banco MariaDB.
 
-**Dupla:** NOME 1 e NOME 2
+**Dupla:** Gabriel Vinicius Santos de Oliveira e Erick Rocha
 
 ## Como executar
 
