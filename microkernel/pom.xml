@@ -12,7 +12,7 @@
         <module>interfaces</module>
         <module>lab-core</module>
         <module>app</module>
-        <module>plugins/myplugin</module>
+        <module>plugins/reservations</module>
     </modules>
 
     <properties>

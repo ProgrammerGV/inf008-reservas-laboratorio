@@ -38,7 +38,7 @@ public class UIController extends Application implements IUIController
 
     @Override
     public void start(Stage primaryStage) {
-        primaryStage.setTitle("Hello World!");
+        primaryStage.setTitle("Reservas de equipamentos de laboratório");
 
         menuBar = new MenuBar();
 
@@ -61,7 +61,7 @@ public class UIController extends Application implements IUIController
         // Criar o menu caso ele nao exista
         Menu newMenu = null;
         for (Menu menu : menuBar.getMenus()) {
-            if (menu.getText() == menuText) {
+            if (menu.getText().equals(menuText)) {
                 newMenu = menu;
                 break;
             }
@@ -82,6 +82,7 @@ public class UIController extends Application implements IUIController
         Tab tab = new Tab();
         tab.setText(tabText);
         tab.setContent(contents);
+        tab.setClosable(false);
         tabPane.getTabs().add(tab);
 
         return true;
