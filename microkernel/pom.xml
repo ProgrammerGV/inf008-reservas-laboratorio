@@ -10,11 +10,13 @@
 
     <modules>
         <module>interfaces</module>
+        <module>lab-core</module>
         <module>app</module>
         <module>plugins/myplugin</module>
     </modules>
 
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 </project>
